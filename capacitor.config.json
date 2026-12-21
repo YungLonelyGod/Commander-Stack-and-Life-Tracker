@@ -1,6 +1,6 @@
 {
-  "appId": "com.yourname.stacktracker",
-  "appName": "Stack Tracker",
+  "appId": "com.ylg.stacktracker",
+  "appName": "YLG Commander Stack Tracker",
   "webDir": "www",
   "backgroundColor": "#000000",
   "server": { "androidScheme": "https" }
