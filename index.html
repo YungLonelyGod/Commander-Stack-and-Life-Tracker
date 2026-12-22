@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MTG Stack Tracker</title>
+<meta name="theme-color" content="#000000">
+<style>
+@font-face{font-family:'Nunito';src:url(fonts/Nunito.ttf) format('truetype');font-weight:200 1000;font-display:swap}
+@font-face{font-family:'Bitter';src:url(fonts/Bitter.ttf) format('truetype');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Archivo Narrow';src:url(fonts/ArchivoNarrow.ttf) format('truetype');font-weight:400 700;font-display:swap}
+:root{
+  --felt:#1d3b3a; --felt2:#264847; --card:#e6ecef; --ink:#17262b; --muted:#5d6d73;
+  --line:#b9c6cc; --accent:#e0b04a; --danger:#b8402f;
+  --ui:'Archivo Narrow','Arial Narrow',Arial,sans-serif;
+  --txt:'Bitter',Georgia,'Times New Roman',serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--felt);color:#eef3f3;font-family:var(--ui);font-size:17px;line-height:1.4;min-height:100vh}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{padding:20px 24px 4px;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+h1{font-family:var(--txt);font-weight:600;font-size:28px;margin:0}
+header p{margin:0;color:#a9c0be}
+main{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:24px;padding:20px 24px 48px;align-items:start}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+.panel{background:var(--felt2);border:1px solid #3a6361;border-radius:6px;padding:16px}
+.panel h2{font-family:var(--txt);font-size:19px;margin:0 0 10px;font-weight:600}
+label{display:block;font-weight:700;margin-bottom:4px}
+input[type=text]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:#f4f7f8;color:var(--ink)}
+.status{color:#a9c0be;font-size:15px;min-height:22px;margin:6px 0 0}
+.status.err{color:#ffb4a6}
+.picker{margin-top:14px;border-top:1px solid #3a6361;padding-top:14px}
+.picker .head{display:flex;gap:12px}
+.picker img{width:92px;border-radius:5px;flex:none;align-self:flex-start}
+.picker .name{font-family:var(--txt);font-weight:600;font-size:18px}
+.picker .sub{color:#a9c0be;font-size:15px}
+.tabs{display:flex;gap:6px;margin:10px 0}
+.tabs button{background:transparent;border:1px solid #5c8886;color:#eef3f3;border-radius:4px;padding:4px 10px}
+.tabs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.opt{text-align:left;background:#f4f7f8;color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:8px 10px}
+.opt:hover{background:#d4e1e6}
+.opt .k{font-weight:700;font-size:14px;color:var(--muted);display:block}
+.opt .t{font-family:var(--txt);font-size:15px}
+.custom{margin-top:18px;border-top:1px solid #3a6361;padding-top:14px;display:grid;gap:8px}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--ink);border-radius:4px;padding:8px 14px;font-weight:700}
+.btn.ghost{background:transparent;color:#eef3f3;border-color:#5c8886}
+.btn:disabled{opacity:.45;cursor:default}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.stackwrap{display:flex;flex-direction:column;gap:0}
+.marker{color:#a9c0be;font-size:15px;margin:2px 0 6px 4px}
+.item{position:relative;background:var(--card);color:var(--ink);border-radius:6px;padding:12px 14px 12px 20px;margin-bottom:10px;overflow:hidden;box-shadow:0 1px 0 #0003}
+.item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--stripe,#8d98a0)}
+.item.top{outline:3px solid var(--accent);outline-offset:2px;padding-top:16px;padding-bottom:16px}
+.item .row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.item .nm{font-family:var(--txt);font-weight:600;font-size:19px}
+.item .kind{font-size:14px;font-weight:700;color:var(--muted)}
+.item .ty{font-size:14px;color:var(--muted)}
+.item .body{font-family:var(--txt);font-size:15.5px;margin:8px 0;max-width:68ch}
+.item input{margin-top:2px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.acts button{background:transparent;border:1px solid var(--line);border-radius:4px;padding:3px 10px;color:var(--ink)}
+.acts button.resolve{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
+.acts button.x{color:var(--danger);border-color:#e0b5ad}
+.pip{display:inline-block;min-width:1.2em;height:1.2em;line-height:1.2em;border-radius:50%;text-align:center;font-style:normal;font-size:.72em;font-weight:700;background:#c3ccd0;color:#17262b;vertical-align:.1em;margin:0 1px;padding:0 2px}
+.pW{background:#f1ebc4}.pU{background:#9cc9ea}.pB{background:#9a8aa3;color:#fff}.pR{background:#ec9a85}.pG{background:#92c79b}
+.players{margin-top:18px;border-top:1px solid #3a6361;padding-top:14px}
+.prow{display:flex;gap:8px}
+.plist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pchip{display:inline-flex;align-items:center;gap:2px;background:#3a6361;border-radius:14px;padding:2px 4px 2px 12px}
+.pchip button{background:transparent;border:0;color:#eef3f3;font-size:20px;line-height:1;padding:2px 8px}
+.tbar{display:flex;gap:10px;align-items:center;margin:8px 0}
+.tinfo{flex:1;text-align:center;font-family:var(--txt);font-size:20px}
+.topts{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.topts label{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:500}
+.topts select{padding:6px;border-radius:4px;border:1px solid var(--line)}
+html,body{height:100%;overscroll-behavior:none}
+body{background:#000}
+.board{position:fixed;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;background:#000;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.seat{position:relative;border-radius:28px;overflow:hidden;container-type:size;background:var(--c);color:#000;min-height:0}
+.seat.out{filter:saturate(.3) brightness(.75)}
+.rot{position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);transform:translate(-50%,-50%) rotate(var(--r));container-type:size}
+.zone{position:absolute;top:0;bottom:0;width:50%;border:0;background:transparent;color:rgba(0,0,0,.3);font:900 min(18cqh,10cqw) 'Nunito',var(--ui);display:flex;align-items:center;padding:0 12%;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.zone.m{left:0;justify-content:flex-start}
+.zone.p{right:0;justify-content:flex-end}
+.zone:active{background:rgba(0,0,0,.08)}
+.num{position:absolute;inset:0;display:grid;place-items:center;font:900 min(44cqh,24cqw) 'Nunito',var(--ui);line-height:1;pointer-events:none}
+.pname{position:absolute;left:50%;top:6%;transform:translateX(-50%);max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(0,0,0,.12);border:0;border-radius:12px;padding:.2em .8em;color:#000;font:700 clamp(14px,6cqh,22px) var(--ui);letter-spacing:.06em;text-transform:uppercase}
+.cdsum{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);font:700 clamp(13px,5cqh,18px) var(--ui);opacity:.7}
+.turn{position:absolute;right:4%;top:6%;background:#000;color:#fff;border:0;border-radius:14px;padding:.35em .8em;font:700 clamp(13px,6cqh,20px) var(--ui);letter-spacing:.05em;text-transform:uppercase}
+.welcome{grid-column:1/-1;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;color:#eef3f3;padding:24px}
+.hexw{position:fixed;left:50%;top:50%;width:84px;height:96px;transform:translate(-50%,-50%);z-index:20}
+.hex{position:absolute;inset:0;border:0;padding:0;cursor:pointer;background:conic-gradient(from 200deg,#f6c8ff,#c9d9ff,#c8ffe1,#ffe9b0,#f6c8ff);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.hex::before{content:"";position:absolute;inset:6px;background:#000;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.hex i{position:absolute;left:50%;top:45px;width:34px;height:5px;margin-left:-17px;border-radius:3px;background:#fff;box-shadow:0 11px 0 #fff,0 -11px 0 #fff}
+.cnt{position:absolute;right:-8px;top:-4px;background:var(--accent);color:#000;border-radius:12px;font:700 15px var(--ui);padding:1px 8px;z-index:21;pointer-events:none}
+.overlay{position:fixed;inset:0;z-index:25;background:var(--felt);overflow:auto}
+.overlay[hidden],.scrim[hidden],.cnt[hidden]{display:none}
+.overlay header{position:sticky;top:0;z-index:3;background:var(--felt)}
+.scrim{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:min(560px,100%);max-height:88dvh;overflow:auto;background:var(--felt2);color:#eef3f3;border:1px solid #3a6361;border-radius:18px 18px 0 0;padding:16px 16px 24px;display:grid;gap:12px}
+.sheet h2{font-family:var(--txt);font-size:20px;margin:0;font-weight:600}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{padding:22px 10px;border-radius:10px;border:1px solid #5c8886;background:var(--felt);color:#eef3f3;font:700 18px var(--ui)}
+.sheet .players{margin:0;border:0;padding:0}
+.tabs{flex-wrap:wrap}
+.crow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #3a6361}
+.steps{display:flex;gap:12px}
+.step{display:inline-flex;align-items:center;gap:6px}
+.step button{width:40px;height:40px;border-radius:50%;border:1px solid #5c8886;background:var(--felt);color:#eef3f3;font-size:20px;font-weight:700}
+.step b{min-width:1.8em;text-align:center;font-size:20px}
+.step.lethal b{color:#ff9a8a}
+.sugs{position:static;list-style:none;margin:6px 0 0;padding:0;background:#f4f7f8;color:var(--ink);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.sugs li{padding:13px 14px;cursor:pointer;border-bottom:1px solid #dde5e8;min-height:48px;display:flex;align-items:center}
+.sugs li:last-child{border-bottom:0}
+.sugs li.on,.sugs li:hover{background:#d4e1e6}
+.sugs li:has(.sugb){padding:0}
+.sugb{display:block;width:100%;text-align:left;background:none;border:0;padding:13px 14px;color:inherit;font:inherit;cursor:pointer}
+.seg{display:inline-flex;border:1px solid #5c8886;border-radius:6px;overflow:hidden;margin-bottom:12px}
+.seg button{background:transparent;color:#eef3f3;border:0;padding:7px 16px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--ink)}
+details.custom{display:block}
+details.custom summary{cursor:pointer;font-weight:700;padding:6px 0}
+.cform{display:grid;gap:8px;margin-top:10px}
+.item .cn{font-family:var(--txt);font-weight:600;font-size:19px}
+.hdr{display:flex;align-items:center;gap:6px;flex:none}
+.tsum{font-size:14px;font-weight:700;color:var(--danger);margin-top:2px}
+.item:not(.mini) .tsum{display:none}
+.pile{padding:4px 2px 20px;user-select:none;-webkit-user-select:none}
+.pile .item{margin-bottom:0;margin-top:-12px;border:1px solid #9fb0b8;border-radius:12px;box-shadow:0 -3px 8px rgba(0,0,0,.25)}
+.pile .item:first-child{margin-top:0}
+.pile .item:not(.mini){padding-top:24px}
+.pile .item .hd{cursor:pointer}
+.pile .item.mini{padding:18px 8px 8px 20px;min-height:60px}
+.pile .item.mini .bd,.pile .item.mini .ty{display:none}
+.pile .item.mini .by{margin-top:-18px;font-size:13px}
+.pile .item.dragging{box-shadow:0 14px 28px rgba(0,0,0,.5);cursor:grabbing}
+.pile .item.drop-before{box-shadow:0 -5px 0 var(--accent)}
+.pile .item.drop-after{box-shadow:0 5px 0 var(--accent)}
+.grip{width:34px;height:34px;touch-action:none;cursor:grab;border-radius:8px;flex:none}
+.grip::before{content:"";display:block;width:18px;height:3px;margin:15px auto;background:#5d6d73;box-shadow:0 6px 0 #5d6d73,0 -6px 0 #5d6d73;border-radius:2px}
+.lbl{font-size:14px;font-weight:700;color:#a9c0be}
+.opts2{display:flex;flex-wrap:wrap;gap:8px}
+.opt2{padding:9px 14px;border-radius:18px;border:1px solid #5c8886;background:var(--felt);color:#eef3f3;font-weight:700}
+.opt2[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+#sh-target{align-items:flex-start}
+#sh-target .sheet{border-radius:0 0 18px 18px;max-height:100dvh}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.tg{display:inline-block;border-left:6px solid var(--c,#8d98a0);background:#d3dde2;border-radius:3px;padding:2px 8px;font-size:15px;font-weight:700}
+.tg.bad{border-left-color:var(--danger);color:var(--danger);background:#f3dcd7}
+.by{background:var(--danger);color:#fff;font-weight:700;font-size:15px;margin:-12px -14px 10px -20px;padding:4px 14px 4px 20px}
+.item.top .by{margin-top:-16px}
+.item.targeted{box-shadow:inset 0 0 0 2px var(--danger)}
+.trow{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.trow>*{flex:1 1 180px;min-width:0;margin-top:0}
+.trow select{padding:9px 10px;border:1px solid var(--line);border-radius:4px;background:#f4f7f8;color:var(--ink)}
+.empty{border:2px dashed #4b7573;border-radius:6px;padding:28px;color:#a9c0be;text-align:center}
+details{margin-top:18px}
+summary{cursor:pointer;color:#a9c0be}
+.log{margin:8px 0 0;padding-left:20px;color:#c8d8d7}
+@media(prefers-reduced-motion:no-preference){.item{transition:transform .15s}}
+</style>
+</head>
+<body>
+<div id="board" class="board" aria-label="Life totals"></div>
+<div class="hexw"><button class="hex" id="hex" type="button" aria-label="Menu"><i></i></button><span class="cnt" id="cnt" hidden>0</span></div>
+<div id="stackView" class="overlay" hidden>
+<header>
+  <button class="btn ghost" id="closeStack" type="button">&larr; Life totals</button>
+  <h1>Stack tracker</h1>
+</header>
+<main>
+  <section class="panel" aria-label="Add to stack">
+    <h2>Add to the stack</h2>
+    <div class="search">
+      <label for="q">Card name</label>
+      <input id="q" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="sugs" placeholder="e.g. Lightning Bolt">
+      <ul id="sugs" class="sugs" role="listbox" hidden></ul>
+    </div>
+    <p id="status" class="status" role="status"></p>
+    <div id="picker"></div>
+    
+    <details class="custom"><summary>Add a custom effect instead</summary>
+    <form id="customForm" class="cform">
+      <div><label for="cn">Name</label><input id="cn" type="text" placeholder="Rhystic Study trigger"></div>
+      <div><label for="ct">Effect</label><input id="ct" type="text" placeholder="Draw a card unless that player pays {1}"></div>
+      <button class="btn" type="submit">Add to stack</button>
+    </form></details>
+  </section>
+
+  <section class="panel" id="stackPanel" aria-label="The stack">
+    <h2>The stack</h2>
+    <div class="seg" id="viewseg" role="group" aria-label="Stack view">
+      <button type="button" data-v="list" aria-pressed="true">List</button>
+      <button type="button" data-v="pile" aria-pressed="false">Stacked</button>
+    </div>
+    <div class="bar">
+      <button class="btn" id="resolve">Resolve top</button>
+      <button class="btn ghost" id="undo">Undo resolve</button>
+      <button class="btn ghost" id="clear">Clear stack</button>
+    </div>
+    <div id="stack" class="stackwrap" aria-live="polite"></div>
+    <details id="logbox" hidden><summary id="logsum"></summary><ol id="log" class="log" reversed></ol></details>
+  </section>
+</main>
+</div>
+
+<div class="scrim" id="sh-menu" hidden><div class="sheet" role="dialog" aria-label="Menu"><div class="tiles">
+  <button class="tile" id="tileStack" data-open="stack" type="button">Stack</button>
+  <button class="tile" data-open="cmd" type="button">Commander damage</button>
+  <button class="tile" data-open="players" type="button">Players</button>
+  <button class="tile" data-open="game" type="button">Turns and game</button>
+</div></div></div>
+<div class="scrim" id="sh-cmd" hidden><div class="sheet" role="dialog" aria-label="Commander damage">
+  <h2>Commander damage</h2><div class="tabs" id="cdtabs"></div><div id="cdbody"></div>
+  <button class="btn ghost" data-close type="button">Close</button></div></div>
+<div class="scrim" id="sh-players" hidden><div class="sheet" role="dialog" aria-label="Players">
+  <div class="players">
+      <h2>Players</h2>
+      <form id="playerForm" class="prow">
+        <input id="pn" type="text" placeholder="Player name" aria-label="Player name" autocomplete="off">
+        <button class="btn" type="submit">Add player</button>
+      </form>
+      <div id="plist" class="plist"></div>
+      <p id="pmsg" class="status"></p>
+    </div>
+  <button class="btn ghost" data-close type="button">Close</button></div></div>
+<div class="scrim" id="sh-game" hidden><div class="sheet" role="dialog" aria-label="Turns and game">
+  <h2>Turns and game</h2>
+  <div id="turnbar" class="tbar">
+    <button class="btn ghost" id="tprev" type="button">Previous</button>
+    <div id="turninfo" class="tinfo" aria-live="polite"></div>
+    <button class="btn" id="tnext" type="button">Next turn</button>
+  </div>
+  <div class="topts">
+    <label><input type="checkbox" id="cmd2"> Two commanders</label>
+    <label><input type="checkbox" id="wake"> Keep screen on</label>
+    <label>Starting life
+      <select id="startlife"><option value="20">20</option><option value="30">30</option><option value="40">40</option></select>
+    </label>
+    <button class="btn ghost" id="newgame" type="button">New game</button>
+  </div>
+  <button class="btn ghost" data-close type="button">Close</button></div></div>
+
+<div class="scrim" id="sh-target" hidden><div class="sheet" role="dialog" aria-label="Choose targets">
+  <h2 id="tg-title">Targets</h2>
+  <div class="lbl">Spell or ability on the stack</div>
+  <div class="opts2" id="tg-stack"></div>
+  <div class="lbl" id="tg-plbl">Player</div>
+  <div class="opts2" id="tg-players"></div>
+  <div class="lbl">Permanent</div>
+  <div class="prow"><input id="tg-q" type="text" placeholder="Search a card name" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="btn" id="tg-set" type="button">Set</button></div>
+  <ul id="tg-sugs" class="sugs" hidden></ul>
+  <div class="opts2" id="tg-cur"></div>
+  <button class="btn" data-close type="button">Done</button>
+</div></div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rich = s => esc(s).replace(/\{([^}]+)\}/g, (m, x) => `<i class="pip p${/^[WUBRG]$/.test(x) ? x : 'C'}">${x.replace('/', '')}</i>`).replace(/\n/g, '<br>');
+const STRIPE = {W:'#ddd6a8', U:'#4a8fc4', B:'#5b4d63', R:'#c8553d', G:'#4f9a5e', M:'#c9a24a', C:'#8d98a0'};
+
+let state = { stack: [], log: [] };   // stack: last item = top
+let uid = Date.now();
+try { const s = JSON.parse(localStorage.getItem('mtg-stack') || 'null'); if (s && s.stack) state = s; } catch (e) {}
+const save = () => { try { localStorage.setItem('mtg-stack', JSON.stringify(state)); } catch (e) {} };
+state.players = state.players || [];
+state.pstats = state.pstats || {};
+state.turn = state.turn || { n: 1, i: 0 };
+state.start = state.start || 40;
+state.cmd2 = !!state.cmd2;
+if (state.wake === undefined) state.wake = true;
+state.view = state.view === 'pile' ? 'pile' : 'list';
+state.sel = null;
+
+/* ---------- stack rendering ---------- */
+const stripeFor = it => STRIPE[it.colors && it.colors.length > 1 ? 'M' : (it.colors && it.colors[0]) || 'C'];
+function render() {
+  const el = $('stack');
+  el.className = 'stackwrap' + (state.view === 'pile' ? ' pile' : '');
+  document.querySelectorAll('#viewseg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === state.view)));
+  if (!state.stack.length) {
+    el.innerHTML = '<div class="empty">The stack is empty.<br>Search for a card above to put a spell or ability on it.</div>';
+  } else {
+    const n = state.stack.length;
+    const byId = new Map(state.stack.map(x => [x.id, x]));
+    const pile = state.view === 'pile';
+    const openId = pile ? (byId.has(state.sel) ? state.sel : state.stack[n - 1].id) : null;
+    let h = n > 1 && !pile ? '<div class="marker">Top of the stack. This resolves first.</div>' : '';
+    for (let i = n - 1; i >= 0; i--) {
+      const it = state.stack[i], top = i === n - 1;
+      const tgt = it.target ? byId.get(it.target.id) : null;
+      const gone = !!it.target && !tgt;
+      const by = state.stack.filter(x => x.target && x.target.id === it.id);
+      const badge = by.length ? `<div class="by">Targeted by ${by.map(x => esc(x.name)).join(', ')}</div>` : '';
+      const chips = (tgt ? `<span class="tg" style="--c:${stripeFor(tgt)}">Targets ${esc(tgt.name)}</span>` : '')
+        + (gone ? `<span class="tg bad">Target left the stack: ${esc(it.target.name)}</span>` : '')
+        + (it.pl ? `<span class="tg">Targets player ${esc(it.pl)}</span>` : '')
+        + (it.tx ? `<span class="tg">Targets ${esc(it.tx)}</span>` : '');
+      const tsum = [tgt && tgt.name, gone && it.target.name + ' (gone)', it.pl, it.tx].filter(Boolean).join(', ');
+      const mini = pile && it.id !== openId;
+      const style = `--stripe:${stripeFor(it)};` + (pile ? `z-index:${100 + i};` : '')
+        + (mini ? `transform:rotate(${((it.id % 5) - 2) * 0.4}deg) translateX(${((it.id % 3) - 1) * 3}px);` : '');
+      h += `<article class="item${top ? ' top' : ''}${by.length ? ' targeted' : ''}${mini ? ' mini' : ''}" data-id="${it.id}" style="${style}">
+        ${badge}
+        <div class="row hd">
+          <div><div class="kind">${esc(it.kind)}</div><div class="cn">${esc(it.name)}</div>${it.type ? `<div class="ty">${esc(it.type)}</div>` : ''}${tsum ? `<div class="tsum">&rarr; ${esc(tsum)}</div>` : ''}</div>
+          <div class="hdr">${rich(it.cost || '')}${pile ? '<span class="grip" role="button" aria-label="Drag to reorder"></span>' : ''}</div>
+        </div>
+        <div class="bd">
+          ${it.text ? `<div class="body">${rich(it.text)}</div>` : ''}
+          ${chips ? `<div class="chips">${chips}</div>` : ''}
+          <input type="text" data-note="${it.id}" value="${esc(it.note || '')}" placeholder="Notes: controller, choices" aria-label="Notes for ${esc(it.name)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+          <div class="acts">
+            ${top ? '<button class="resolve" data-a="resolve">Resolve</button>' : ''}
+            <button data-a="target" data-id="${it.id}">Target&hellip;</button>
+            <button data-a="copy" data-id="${it.id}">Copy</button>
+            ${pile ? '' : `<button data-a="up" data-id="${it.id}" ${top ? 'disabled' : ''}>Move up</button><button data-a="down" data-id="${it.id}" ${i === 0 ? 'disabled' : ''}>Move down</button>`}
+            <button class="x" data-a="remove" data-id="${it.id}">Remove</button>
+          </div>
+        </div></article>`;
+    }
+    if (n > 1 && !pile) h += '<div class="marker">Bottom of the stack. This was added first.</div>';
+    el.innerHTML = h;
+  }
+  $('plist').innerHTML = state.players.length
+    ? state.players.map((p, i) => `<span class="pchip">${esc(p)}<button type="button" data-rp="${i}" aria-label="Remove player ${esc(p)}">&times;</button></span>`).join('')
+    : '<span class="status">No players yet.</span>';
+  renderTable();
+  $('resolve').disabled = !state.stack.length;
+  $('clear').disabled = !state.stack.length;
+  $('undo').disabled = !state.log.length;
+  const lb = $('logbox');
+  lb.hidden = !state.log.length;
+  $('logsum').textContent = `Resolved (${state.log.length})`;
+  $('log').innerHTML = state.log.map(l => `<li>${esc(l.name)}${l.note ? ' (' + esc(l.note) + ')' : ''}</li>`).join('');
+  save();
+}
+
+function push(it) { it.id = ++uid; state.stack.push(it); render(); }
+function resolveTop() { const it = state.stack.pop(); if (it) { state.log.push(it); render(); } }
+
+$('resolve').onclick = resolveTop;
+$('undo').onclick = () => { const it = state.log.pop(); if (it) { state.stack.push(it); render(); } };
+$('clear').onclick = () => { if (state.stack.length && confirm('Clear the whole stack?')) { state.stack = []; render(); } };
+
+$('viewseg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (b) { state.view = b.dataset.v; render(); }
+});
+
+$('stack').addEventListener('click', e => {
+  const hd = e.target.closest('.hd');
+  if (hd && state.view === 'pile' && !e.target.closest('.grip,button')) {
+    const id = +hd.closest('.item').dataset.id;
+    state.sel = state.sel === id ? null : id; render(); return;
+  }
+  const b = e.target.closest('button'); if (!b) return;
+  const a = b.dataset.a, id = +b.dataset.id, s = state.stack, i = s.findIndex(x => x.id === id);
+  if (a === 'resolve') return resolveTop();
+  if (a === 'target') return openTarget(id);
+  if (i < 0) return;
+  if (a === 'remove') s.splice(i, 1);
+  if (a === 'copy') s.push({ ...s[i], id: ++uid, kind: 'Copy of ' + s[i].kind.toLowerCase() });
+  if (a === 'up' && i < s.length - 1) [s[i], s[i + 1]] = [s[i + 1], s[i]];
+  if (a === 'down' && i > 0) [s[i], s[i - 1]] = [s[i - 1], s[i]];
+  render();
+});
+$('stack').addEventListener('input', e => {
+  const id = e.target.dataset.note; if (!id) return;
+  const it = state.stack.find(x => x.id === +id); if (it) { it.note = e.target.value; save(); }
+});
+
+/* drag a card by its grip to reorder the stacked view */
+let drag = null;
+function dropIdx(y) {
+  const items = [...$('stack').querySelectorAll('.item')].filter(x => x !== drag.el);
+  let ni = items.length;
+  for (let i = 0; i < items.length; i++) {
+    const r = items[i].getBoundingClientRect();
+    if (y < r.top + r.height / 2) { ni = i; break; }
+  }
+  return { ni, items };
+}
+$('stack').addEventListener('pointerdown', e => {
+  const g = e.target.closest('.grip'); if (!g || state.view !== 'pile') return;
+  const el = g.closest('.item');
+  drag = { el, id: +el.dataset.id, y0: e.clientY, pid: e.pointerId, on: false, last: -1 };
+  g.setPointerCapture(e.pointerId);
+});
+$('stack').addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.pid) return;
+  const dy = e.clientY - drag.y0;
+  if (!drag.on) {
+    if (Math.abs(dy) < 8) return;
+    drag.on = true; drag.el.classList.add('dragging');
+    if (navigator.vibrate) navigator.vibrate(12);
+  }
+  drag.el.style.transform = `translateY(${dy}px) scale(1.02)`;
+  const { ni, items } = dropIdx(e.clientY);
+  items.forEach(x => x.classList.remove('drop-before', 'drop-after'));
+  if (items[ni]) items[ni].classList.add('drop-before');
+  else if (items.length) items[items.length - 1].classList.add('drop-after');
+  if (ni !== drag.last) { drag.last = ni; if (navigator.vibrate) navigator.vibrate(6); }
+});
+function endDrag(e, cancel) {
+  if (!drag || e.pointerId !== drag.pid) return;
+  const d = drag;
+  if (d.on && !cancel) {
+    const { ni } = dropIdx(e.clientY), s = state.stack, from = s.findIndex(x => x.id === d.id);
+    if (from >= 0) { const [it] = s.splice(from, 1); s.splice(s.length - ni, 0, it); }
+  }
+  drag = null; render();
+}
+$('stack').addEventListener('pointerup', e => endDrag(e, false));
+$('stack').addEventListener('pointercancel', e => endDrag(e, true));
+
+/* targets sheet */
+let tgId = null, tgTimer, tgReq = 0, tgList = [];
+function openTarget(id) { tgId = id; $('tg-q').value = ''; tgList = []; showTgSugs(); renderTg(); $('sh-target').hidden = false; }
+function showTgSugs() {
+  const u = $('tg-sugs'); u.hidden = !tgList.length;
+  u.innerHTML = tgList.map((n, i) => `<li><button type="button" class="sugb" data-sug="${i}">${esc(n)}</button></li>`).join('');
+}
+function renderTg() {
+  const it = state.stack.find(x => x.id === tgId);
+  if (!it) { $('sh-target').hidden = true; return; }
+  $('tg-title').textContent = 'Targets for ' + it.name;
+  const opt = (on, t, d) => `<button type="button" class="opt2" aria-pressed="${!!on}" ${d}>${t}</button>`;
+  const others = state.stack.filter(x => x.id !== it.id).reverse();
+  $('tg-stack').innerHTML = others.length
+    ? opt(!it.target, 'None', 'data-s=""') + others.map(o => opt(it.target && it.target.id === o.id, esc(o.name), `data-s="${o.id}"`)).join('')
+    : '<span class="status">Nothing else on the stack.</span>';
+  const pl = state.players;
+  $('tg-plbl').hidden = $('tg-players').hidden = !pl.length;
+  $('tg-players').innerHTML = pl.length ? opt(!it.pl, 'None', 'data-p=""') + pl.map(p => opt(it.pl === p, esc(p), `data-p="${esc(p)}"`)).join('') : '';
+  $('tg-cur').innerHTML = it.tx ? `<button type="button" class="opt2" aria-pressed="true" data-clear="1">${esc(it.tx)} &times;</button>` : '';
+}
+function setTx(it, v) { it.tx = v; $('tg-q').value = ''; tgList = []; showTgSugs(); render(); renderTg(); }
+$('sh-target').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const it = state.stack.find(x => x.id === tgId); if (!it) return;
+  if (b.hasAttribute('data-close')) { const v = $('tg-q').value.trim(); if (v) { it.tx = v; render(); } return; }
+  if (b.dataset.s !== undefined) { const o = state.stack.find(x => x.id === +b.dataset.s); it.target = o ? { id: o.id, name: o.name } : null; }
+  else if (b.dataset.p !== undefined) it.pl = b.dataset.p;
+  else if (b.dataset.clear) it.tx = '';
+  else if (b.dataset.sug !== undefined) return setTx(it, tgList[+b.dataset.sug]);
+  else if (b.id === 'tg-set') { const v = $('tg-q').value.trim(); if (v) return setTx(it, v); return; }
+  else return;
+  render(); renderTg();
+});
+$('tg-q').addEventListener('input', () => {
+  clearTimeout(tgTimer);
+  const v = $('tg-q').value.trim();
+  if (v.length < 2) { tgList = []; showTgSugs(); return; }
+  tgTimer = setTimeout(async () => {
+    const n = ++tgReq;
+    try {
+      const r = await fetch(`${API}/cards/autocomplete?q=${encodeURIComponent(v)}`);
+      if (!r.ok) return;
+      const d = await r.json();
+      if (n !== tgReq) return;
+      tgList = (d.data || []).slice(0, 6); showTgSugs();
+    } catch (err) {}
+  }, 180);
+});
+$('tg-q').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const it = state.stack.find(x => x.id === tgId), v = tgList[0] || $('tg-q').value.trim();
+  if (it && v) setTx(it, v);
+});
+
+/* ---------- life, commander damage, turns ---------- */
+function ps(name) { return state.pstats[name] || (state.pstats[name] = { life: state.start, cd: {} }); }
+function isOut(name) {
+  const p = state.pstats[name]; if (!p) return false;
+  return p.life <= 0 || Object.values(p.cd).some(a => a[0] >= 21 || a[1] >= 21);
+}
+
+const COLORS = ['#ffc400', '#ff0048', '#f997ff', '#4150ff', '#2ee59d', '#ff8a1f'];
+function seats(n) {   // seat positions in clockwise turn order
+  if (n === 1) return [{ r: 1, c: 1, full: 1, rot: 0 }];
+  if (n === 2) return [{ r: 1, c: 1, full: 1, rot: 180 }, { r: 2, c: 1, full: 1, rot: 0 }];
+  const R = Math.ceil(n / 2), odd = n % 2;
+  const L = r => ({ r, c: 1, rot: 90 }), Rt = r => ({ r, c: 2, rot: -90 }), B = { r: R, c: 1, full: 1, rot: 0 };
+  const out = [L(1), Rt(1)];
+  for (let r = 2; r <= R; r++) out.push(odd && r === R ? B : Rt(r));
+  for (let r = R - (odd ? 1 : 0); r >= 2; r--) out.push(L(r));
+  return out;
+}
+let cmdSel = null, lpT, lpFired = false;
+
+function renderTable() {
+  if (!$('sh-cmd').hidden) renderCmd();
+  const n = state.stack.length;
+  $('cnt').hidden = !n; $('cnt').textContent = n;
+  $('tileStack').textContent = n ? `Stack (${n})` : 'Stack';
+  $('cmd2').checked = state.cmd2; $('startlife').value = String(state.start);
+  const pl = state.players, el = $('board');
+  if (!pl.length) {
+    el.style.gridTemplateRows = '1fr';
+    el.innerHTML = '<div class="welcome"><p>Add the players at your table to track life, commander damage and turns.</p><button class="btn" data-open="players" type="button">Add players</button></div>';
+    $('turninfo').textContent = '';
+    return;
+  }
+  if (state.turn.i >= pl.length) state.turn.i = 0;
+  const act = pl[state.turn.i], sc = seats(pl.length);
+  $('turninfo').innerHTML = `Turn ${state.turn.n} &middot; <b>${esc(act)}</b>`;
+  el.style.gridTemplateRows = `repeat(${pl.length === 1 ? 1 : pl.length === 2 ? 2 : Math.ceil(pl.length / 2)},1fr)`;
+  el.innerHTML = pl.map((name, i) => {
+    const p = ps(name), out = isOut(name), s = sc[i], swap = Math.abs(s.rot) === 90;
+    const mx = Math.max(0, ...Object.values(p.cd).map(a => Math.max(a[0], a[1])));
+    return `<section class="seat${out ? ' out' : ''}" style="--c:${COLORS[i]};grid-row:${s.r};grid-column:${s.full ? '1/-1' : s.c}">
+      <div class="rot" style="--w:${swap ? '100cqh' : '100cqw'};--h:${swap ? '100cqw' : '100cqh'};--r:${s.rot}deg">
+        <button class="zone m" type="button" data-a="l" data-p="${i}" data-d="-1" aria-label="Lose life: ${esc(name)}">&minus;</button>
+        <button class="zone p" type="button" data-a="l" data-p="${i}" data-d="1" aria-label="Gain life: ${esc(name)}">+</button>
+        <div class="num" aria-label="${esc(name)} life">${p.life}</div>
+        <button class="pname" type="button" data-a="cmd" data-p="${i}">${esc(name)}${out ? ' &middot; out' : ''}</button>
+        ${mx ? `<div class="cdsum">Cmdr ${mx}</div>` : ''}
+        ${name === act ? `<button class="turn" type="button" data-a="next" aria-label="End turn">Turn ${state.turn.n}</button>` : ''}
+      </div></section>`;
+  }).join('');
+}
+
+$('board').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.dataset.open) return;
+  const a = b.dataset.a;
+  if (a === 'next') return stepTurn(1);
+  const name = state.players[+b.dataset.p]; if (!name) return;
+  if (a === 'cmd') { cmdSel = name; return openSheet('cmd'); }
+  if (a === 'l') { if (lpFired) { lpFired = false; return; } ps(name).life += +b.dataset.d; render(); }
+});
+$('board').addEventListener('pointerdown', e => {   // hold a +/- zone for 5
+  const z = e.target.closest('.zone'); if (!z) return;
+  lpFired = false; clearTimeout(lpT);
+  lpT = setTimeout(() => {
+    const name = state.players[+z.dataset.p]; if (!name) return;
+    lpFired = true; ps(name).life += 5 * +z.dataset.d; render();
+  }, 500);
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach(t => $('board').addEventListener(t, () => clearTimeout(lpT)));
+$('board').addEventListener('contextmenu', e => e.preventDefault());
+
+function renderCmd() {
+  const pl = state.players;
+  if (!pl.includes(cmdSel)) cmdSel = pl[0];
+  $('cdtabs').innerHTML = pl.map((n, i) => `<button type="button" data-t="${i}" aria-pressed="${n === cmdSel}">${esc(n)}</button>`).join('');
+  if (!cmdSel) { $('cdbody').innerHTML = '<p class="status">Add players first.</p>'; return; }
+  const p = ps(cmdSel), opps = pl.filter(o => o !== cmdSel);
+  $('cdbody').innerHTML = `<div class="status">Damage taken by ${esc(cmdSel)}, from:</div>` + (opps.map(o => {
+    const a = p.cd[o] || [0, 0], j = pl.indexOf(o);
+    const cell = k => `<span class="step${a[k] >= 21 ? ' lethal' : ''}"><button type="button" data-o="${j}" data-k="${k}" data-d="-1" aria-label="Less commander ${k + 1} damage from ${esc(o)}">&minus;</button><b>${a[k]}</b><button type="button" data-o="${j}" data-k="${k}" data-d="1" aria-label="More commander ${k + 1} damage from ${esc(o)}">+</button></span>`;
+    return `<div class="crow"><span>${esc(o)}</span><span class="steps">${cell(0)}${state.cmd2 ? cell(1) : ''}</span></div>`;
+  }).join('') || '<p class="status">No opponents yet.</p>');
+}
+$('cdtabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (b) { cmdSel = state.players[+b.dataset.t]; renderCmd(); }
+});
+$('cdbody').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !cmdSel) return;
+  const o = state.players[+b.dataset.o], k = +b.dataset.k, p = ps(cmdSel);
+  const a = p.cd[o] || (p.cd[o] = [0, 0]), nv = Math.max(0, a[k] + +b.dataset.d);
+  p.life -= nv - a[k]; a[k] = nv;   // commander damage also reduces life
+  render();
+});
+
+let hist = 0;
+function enter() { if (!hist) { history.pushState({ l: 1 }, ''); hist = 1; } }
+function leave() { if (hist) { hist = 0; history.back(); } }
+function hideSheets() { document.querySelectorAll('.scrim').forEach(x => { x.hidden = true; }); }
+function closeSheets() { hideSheets(); if ($('stackView').hidden) leave(); }
+function openSheet(id) { hideSheets(); enter(); $('sh-' + id).hidden = false; if (id === 'cmd') renderCmd(); }
+window.addEventListener('popstate', () => { hist = 0; hideSheets(); $('stackView').hidden = true; });
+$('hex').onclick = () => openSheet('menu');
+$('closeStack').onclick = () => { $('stackView').hidden = true; leave(); };
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('scrim') || e.target.closest('[data-close]')) closeSheets();
+  const o = e.target.closest('[data-open]'); if (!o) return;
+  if (o.dataset.open === 'stack') { hideSheets(); enter(); $('stackView').hidden = false; $('stackView').scrollTop = 0; }
+  else openSheet(o.dataset.open);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheets(); });
+
+/* ---------- keep screen awake ---------- */
+let wl = null;
+async function setWake() {
+  try {
+    if (state.wake && 'wakeLock' in navigator && document.visibilityState === 'visible') {
+      if (!wl) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); }
+    } else if (wl) { await wl.release(); wl = null; }
+  } catch (err) { wl = null; }
+}
+$('wake').checked = state.wake;
+$('wake').onchange = e => { state.wake = e.target.checked; save(); setWake(); };
+document.addEventListener('visibilitychange', setWake);
+document.addEventListener('pointerdown', setWake, { passive: true });
+setWake();
+
+
+function stepTurn(dir) {
+  const pl = state.players; if (!pl.length) return;
+  let i = state.turn.i, n = state.turn.n;
+  for (let t = 0; t < pl.length; t++) {
+    i += dir;
+    if (i >= pl.length) { i = 0; n++; }
+    if (i < 0) { i = pl.length - 1; n = Math.max(1, n - 1); }
+    if (!isOut(pl[i])) break;
+  }
+  state.turn = { i, n }; render();
+}
+$('tnext').onclick = () => stepTurn(1);
+$('tprev').onclick = () => stepTurn(-1);
+$('cmd2').onchange = e => { state.cmd2 = e.target.checked; render(); };
+$('startlife').onchange = e => { state.start = +e.target.value; save(); };
+$('newgame').onclick = () => {
+  if (confirm('Start a new game? Life, commander damage and the turn counter will reset.')) {
+    state.pstats = {}; state.turn = { n: 1, i: 0 }; render();
+  }
+};
+
+/* ---------- players ---------- */
+$('playerForm').onsubmit = e => {
+  e.preventDefault();
+  const n = $('pn').value.trim();
+  if (n && state.players.length >= 6) { $('pmsg').textContent = 'Six players is the maximum.'; }
+  else if (n && !state.players.includes(n)) { $('pmsg').textContent = ''; state.players.push(n); render(); }
+  $('pn').value = ''; $('pn').focus();
+};
+$('plist').addEventListener('click', e => {
+  const b = e.target.closest('button[data-rp]'); if (!b) return;
+  const gone = state.players.splice(+b.dataset.rp, 1)[0];
+  delete state.pstats[gone];
+  Object.values(state.pstats).forEach(p => { delete p.cd[gone]; });
+  $('pmsg').textContent = '';
+  if (state.turn.i >= state.players.length) state.turn.i = 0;
+  render();
+});
+
+/* ---------- custom entry ---------- */
+$('customForm').onsubmit = e => {
+  e.preventDefault();
+  const name = $('cn').value.trim(); if (!name) { $('cn').focus(); return; }
+  push({ name, kind: 'Custom effect', text: $('ct').value.trim(), colors: [] });
+  $('cn').value = ''; $('ct').value = ''; $('cn').focus();
+};
+
+/* ---------- Scryfall search ---------- */
+const API = 'https://api.scryfall.com';
+let sugs = [], sel = -1, timer, reqN = 0;
+const setStatus = (t, err) => { const s = $('status'); s.textContent = t || ''; s.className = 'status' + (err ? ' err' : ''); };
+
+function showSugs() {
+  const ul = $('sugs');
+  ul.hidden = !sugs.length;
+  $('q').setAttribute('aria-expanded', String(!!sugs.length));
+  ul.innerHTML = sugs.map((s, i) => `<li role="option" data-i="${i}" class="${i === sel ? 'on' : ''}" aria-selected="${i === sel}">${esc(s)}</li>`).join('');
+}
+
+$('q').addEventListener('input', () => {
+  clearTimeout(timer);
+  const v = $('q').value.trim();
+  if (v.length < 2) { sugs = []; sel = -1; showSugs(); return; }
+  timer = setTimeout(async () => {
+    const n = ++reqN;
+    try {
+      const r = await fetch(`${API}/cards/autocomplete?q=${encodeURIComponent(v)}`);
+      if (!r.ok) throw new Error(r.status);
+      const d = await r.json();
+      if (n !== reqN) return;
+      sugs = (d.data || []).slice(0, 8); sel = -1; showSugs();
+      setStatus(sugs.length ? '' : 'No cards match that name.');
+    } catch (err) {
+      setStatus('Could not reach Scryfall. Check your connection and that this file is opened from your computer, not inside a sandbox.', true);
+    }
+  }, 160);
+});
+
+$('q').addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' && sugs.length) { e.preventDefault(); sel = (sel + 1) % sugs.length; showSugs(); }
+  else if (e.key === 'ArrowUp' && sugs.length) { e.preventDefault(); sel = (sel <= 0 ? sugs.length : sel) - 1; showSugs(); }
+  else if (e.key === 'Escape') { sugs = []; showSugs(); }
+  else if (e.key === 'Enter') { e.preventDefault(); const name = sugs[sel >= 0 ? sel : 0] || $('q').value.trim(); if (name) pick(name); }
+});
+$('sugs').addEventListener('mousedown', e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); pick(sugs[+li.dataset.i]); } });
+document.addEventListener('click', e => { if (!e.target.closest('.search')) { sugs = []; showSugs(); } });
+
+async function pick(name) {
+  sugs = []; showSugs(); $('q').value = name; setStatus('Loading ' + name + '…');
+  try {
+    const r = await fetch(`${API}/cards/named?fuzzy=${encodeURIComponent(name)}`);
+    if (!r.ok) throw new Error(r.status);
+    showCard(await r.json()); setStatus('');
+  } catch (err) { setStatus('Could not load that card. Try picking a name from the list.', true); }
+}
+
+/* ---------- card picker ---------- */
+let card = null, face = 0;
+
+function faces(c) { return c.card_faces && !c.oracle_text ? c.card_faces : [c]; }
+
+function classify(line) {
+  if (/^(When|Whenever|At the beginning|At end of)/i.test(line)) return 'Triggered ability';
+  if (/^[^"]*\{[^}]+\}[^:]*:|^[^:]{1,60}:\s/.test(line) && line.includes(':')) return 'Activated ability';
+  return 'Rules text';
+}
+
+function showCard(c) { card = c; face = 0; drawPicker(); }
+
+function drawPicker() {
+  const fs = faces(card), f = fs[face];
+  const type = f.type_line || card.type_line || '';
+  const img = (f.image_uris || card.image_uris || {}).small || '';
+  const spell = /Instant|Sorcery/.test(type);
+  const lines = (f.oracle_text || '').split('\n').map(s => s.trim()).filter(Boolean);
+  const colors = f.colors || card.colors || [];
+  let h = `<div class="picker"><div class="head">${img ? `<img src="${esc(img)}" alt="${esc(f.name)}">` : ''}
+    <div><div class="name">${esc(f.name)}</div><div class="sub">${rich(f.mana_cost || '')}</div><div class="sub">${esc(type)}</div></div></div>`;
+  if (fs.length > 1) h += '<div class="tabs">' + fs.map((x, i) => `<button type="button" data-face="${i}" aria-pressed="${i === face}">${esc(x.name)}</button>`).join('') + '</div>';
+  h += '<div class="opts">';
+  const castLabel = /Land/.test(type) ? null : 'Cast ' + f.name;
+  if (castLabel) h += `<button class="opt" data-o="cast"><span class="k">${esc(castLabel)}</span>${spell && lines.length ? `<span class="t">${rich(lines.join('\n'))}</span>` : ''}</button>`;
+  if (!spell) lines.forEach((l, i) => { h += `<button class="opt" data-o="${i}"><span class="k">${classify(l)}</span><span class="t">${rich(l)}</span></button>`; });
+  h += '</div></div>';
+  $('picker').innerHTML = h;
+  $('picker').dataset.colors = colors.join('');
+}
+
+$('picker').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t || !card) return;
+  if (t.dataset.face !== undefined) { face = +t.dataset.face; return drawPicker(); }
+  if (t.dataset.o === undefined) return;
+  const f = faces(card)[face], type = f.type_line || card.type_line || '';
+  const lines = (f.oracle_text || '').split('\n').map(s => s.trim()).filter(Boolean);
+  const colors = f.colors || card.colors || [];
+  if (t.dataset.o === 'cast') {
+    const spell = /Instant|Sorcery/.test(type);
+    push({ name: f.name, kind: 'Spell', cost: f.mana_cost, type, colors, text: spell ? lines.join('\n') : '' });
+  } else {
+    const l = lines[+t.dataset.o];
+    push({ name: f.name, kind: classify(l), type, colors, text: l });
+  }
+  const nm = f.name;
+  card = null; $('picker').innerHTML = ''; $('q').value = '';
+  setStatus('Added ' + nm + ' to the stack.');
+  $('stackPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+render();
+</script>
+</body>
+</html>
