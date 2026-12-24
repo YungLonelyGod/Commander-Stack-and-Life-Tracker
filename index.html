@@ -88,9 +88,16 @@ body{background:#000}
 .zone.p{right:0;justify-content:flex-end}
 .zone:active{background:rgba(0,0,0,.08)}
 .num{position:absolute;inset:0;display:grid;place-items:center;font:900 min(44cqh,24cqw) 'Nunito',var(--ui);line-height:1;pointer-events:none}
-.pname{position:absolute;left:50%;top:6%;transform:translateX(-50%);max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(0,0,0,.12);border:0;border-radius:12px;padding:.2em .8em;color:#000;font:700 clamp(14px,6cqh,22px) var(--ui);letter-spacing:.06em;text-transform:uppercase}
-.cdsum{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);font:700 clamp(13px,5cqh,18px) var(--ui);opacity:.7}
-.turn{position:absolute;right:4%;top:6%;background:#000;color:#fff;border:0;border-radius:14px;padding:.35em .8em;font:700 clamp(13px,6cqh,20px) var(--ui);letter-spacing:.05em;text-transform:uppercase}
+.pname{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(0,0,0,.12);border:0;border-radius:12px;padding:.2em .8em;color:#000;font:700 clamp(14px,6cqh,22px) var(--ui);letter-spacing:.06em;text-transform:uppercase}
+.cdsum{position:absolute;left:50%;top:6%;transform:translateX(-50%);font:700 clamp(13px,5cqh,18px) var(--ui);opacity:.7}
+.turn{position:absolute;right:4%;bottom:6%;background:#000;color:#fff;border:0;border-radius:14px;padding:.35em .8em;font:700 clamp(13px,6cqh,20px) var(--ui);letter-spacing:.05em;text-transform:uppercase}
+.bot .pname,.bot .turn{bottom:calc(6% + 36px)}
+.solo .num{inset:0 0 38% 0}
+.start{grid-column:1/-1;background:#141414;border-radius:28px;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;color:#eef3f3;padding:24px;min-height:0}
+.start h2{font-family:var(--txt);margin:0;font-size:26px}
+.start p{margin:0;color:#a9c0be;max-width:30ch}
+.own,.tg.own{display:inline-block;border-left:6px solid var(--c,#8d98a0);background:#d3dde2;color:var(--ink);border-radius:3px;padding:0 8px;margin-right:6px;font-size:13px;font-weight:700}
+.opts2[hidden],.lbl[hidden]{display:none}
 .welcome{grid-column:1/-1;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;color:#eef3f3;padding:24px}
 .hexw{position:fixed;left:50%;top:50%;width:84px;height:96px;transform:translate(-50%,-50%);z-index:20}
 .hex{position:absolute;inset:0;border:0;padding:0;cursor:pointer;background:conic-gradient(from 200deg,#f6c8ff,#c9d9ff,#c8ffe1,#ffe9b0,#f6c8ff);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
@@ -148,6 +155,32 @@ details.custom summary{cursor:pointer;font-weight:700;padding:6px 0}
 .opt2[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--ink)}
 #sh-target{align-items:flex-start}
 #sh-target .sheet{border-radius:0 0 18px 18px;max-height:100dvh}
+.sv{height:100dvh;display:flex;flex-direction:column;gap:8px;padding:10px 12px;max-width:760px;margin:0 auto}
+#stackView{overflow:hidden}
+.svtop{display:flex;align-items:center;gap:10px}
+.svtop h1{font-size:21px;flex:1;white-space:nowrap}
+.svtop .btn,.svtop .seg button{padding:7px 12px}
+.svtop .seg{margin:0}
+.svsearch{display:flex;gap:8px;align-items:flex-start;position:relative;z-index:5000}
+.svsearch .search{position:relative;flex:1;min-width:0}
+.svsearch .btn{padding:10px 14px;white-space:nowrap}
+.sv .sugs{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:8;max-height:48dvh;overflow:auto;margin:0;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.sv .status{min-height:0;margin:0;font-size:14px}
+.sv .status:empty{display:none}
+.sv .bar{margin:0;gap:6px;flex-wrap:nowrap}
+.sv .bar .btn{flex:1;padding:9px 6px;white-space:nowrap;font-size:15px}
+.svbody{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:12px}
+.sv .item{padding:8px 12px 8px 18px;margin-bottom:8px}
+.sv .item.top{padding-top:10px;padding-bottom:10px}
+.sv .item .cn{font-size:17px}
+.sv .item .body{font-size:14px;margin:4px 0}
+.sv .item input[type=text]{padding:6px 10px;font-size:15px;margin-top:4px}
+.sv .acts{margin-top:6px}
+.sv .acts button{padding:5px 10px}
+.sv .marker{margin:0 0 4px 2px;font-size:13px}
+.sv .empty{padding:22px}
+.sheet .picker{margin:0;border:0;padding:0}
+.sheet .picker .name{color:#eef3f3}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
 .tg{display:inline-block;border-left:6px solid var(--c,#8d98a0);background:#d3dde2;border-radius:3px;padding:2px 8px;font-size:15px;font-weight:700}
 .tg.bad{border-left-color:var(--danger);color:var(--danger);background:#f3dcd7}
@@ -168,45 +201,44 @@ summary{cursor:pointer;color:#a9c0be}
 <div id="board" class="board" aria-label="Life totals"></div>
 <div class="hexw"><button class="hex" id="hex" type="button" aria-label="Menu"><i></i></button><span class="cnt" id="cnt" hidden>0</span></div>
 <div id="stackView" class="overlay" hidden>
-<header>
-  <button class="btn ghost" id="closeStack" type="button">&larr; Life totals</button>
-  <h1>Stack tracker</h1>
-</header>
-<main>
-  <section class="panel" aria-label="Add to stack">
-    <h2>Add to the stack</h2>
-    <div class="search">
-      <label for="q">Card name</label>
-      <input id="q" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="sugs" placeholder="e.g. Lightning Bolt">
-      <ul id="sugs" class="sugs" role="listbox" hidden></ul>
-    </div>
-    <p id="status" class="status" role="status"></p>
-    <div id="picker"></div>
-    
-    <details class="custom"><summary>Add a custom effect instead</summary>
-    <form id="customForm" class="cform">
-      <div><label for="cn">Name</label><input id="cn" type="text" placeholder="Rhystic Study trigger"></div>
-      <div><label for="ct">Effect</label><input id="ct" type="text" placeholder="Draw a card unless that player pays {1}"></div>
-      <button class="btn" type="submit">Add to stack</button>
-    </form></details>
-  </section>
-
-  <section class="panel" id="stackPanel" aria-label="The stack">
-    <h2>The stack</h2>
+<div class="sv">
+  <div class="svtop">
+    <button class="btn ghost" id="closeStack" type="button">&larr; Back</button>
+    <h1>Stack</h1>
     <div class="seg" id="viewseg" role="group" aria-label="Stack view">
       <button type="button" data-v="list" aria-pressed="true">List</button>
       <button type="button" data-v="pile" aria-pressed="false">Stacked</button>
     </div>
-    <div class="bar">
-      <button class="btn" id="resolve">Resolve top</button>
-      <button class="btn ghost" id="undo">Undo resolve</button>
-      <button class="btn ghost" id="clear">Clear stack</button>
+  </div>
+  <div class="svsearch">
+    <div class="search">
+      <input id="q" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="sugs" aria-label="Card name" placeholder="Search a card to add, e.g. Lightning Bolt">
+      <ul id="sugs" class="sugs" role="listbox" hidden></ul>
     </div>
+    <button class="btn ghost" id="customBtn" type="button">Custom</button>
+  </div>
+  <p id="status" class="status" role="status"></p>
+  <div class="bar">
+    <button class="btn" id="resolve" type="button">Resolve top</button>
+    <button class="btn ghost" id="undo" type="button">Undo</button>
+    <button class="btn ghost" id="clear" type="button">Clear</button>
+  </div>
+  <div class="svbody" id="stackBody">
     <div id="stack" class="stackwrap" aria-live="polite"></div>
     <details id="logbox" hidden><summary id="logsum"></summary><ol id="log" class="log" reversed></ol></details>
-  </section>
-</main>
+  </div>
 </div>
+</div>
+<div class="scrim" id="sh-pick" hidden><div class="sheet" role="dialog" aria-label="Choose what to add"><div id="picker"></div><button class="btn ghost" data-close type="button">Cancel</button></div></div>
+<div class="scrim" id="sh-custom" hidden><div class="sheet" role="dialog" aria-label="Custom effect">
+  <h2>Custom effect</h2>
+  <form id="customForm" class="cform">
+    <div><label for="cn">Name</label><input id="cn" type="text" placeholder="Rhystic Study trigger" autocomplete="off"></div>
+    <div><label for="ct">Effect</label><input id="ct" type="text" placeholder="Draw a card unless that player pays {1}" autocomplete="off"></div>
+    <button class="btn" type="submit">Add to stack</button>
+  </form>
+  <button class="btn ghost" data-close type="button">Cancel</button>
+</div></div>
 
 <div class="scrim" id="sh-menu" hidden><div class="sheet" role="dialog" aria-label="Menu"><div class="tiles">
   <button class="tile" id="tileStack" data-open="stack" type="button">Stack</button>
@@ -247,14 +279,18 @@ summary{cursor:pointer;color:#a9c0be}
 
 <div class="scrim" id="sh-target" hidden><div class="sheet" role="dialog" aria-label="Choose targets">
   <h2 id="tg-title">Targets</h2>
-  <div class="lbl">Spell or ability on the stack</div>
+  <div class="lbl" id="tg-olbl">Controlled by</div>
+  <div class="opts2" id="tg-owner"></div>
+  <div class="lbl">Targets: a spell or ability on the stack</div>
   <div class="opts2" id="tg-stack"></div>
-  <div class="lbl" id="tg-plbl">Player</div>
+  <div class="lbl" id="tg-plbl">Targets: a player</div>
   <div class="opts2" id="tg-players"></div>
-  <div class="lbl">Permanent</div>
+  <div class="lbl">Targets: a permanent</div>
   <div class="prow"><input id="tg-q" type="text" placeholder="Search a card name" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="btn" id="tg-set" type="button">Set</button></div>
   <ul id="tg-sugs" class="sugs" hidden></ul>
   <div class="opts2" id="tg-cur"></div>
+  <div class="lbl" id="tg-xlbl" hidden>Who controls that permanent?</div>
+  <div class="opts2" id="tg-txo" hidden></div>
   <button class="btn" data-close type="button">Done</button>
 </div></div>
 <script>
@@ -277,6 +313,8 @@ state.view = state.view === 'pile' ? 'pile' : 'list';
 state.sel = null;
 
 /* ---------- stack rendering ---------- */
+const pcolor = n => { const i = state.players.indexOf(n); return i < 0 ? '#8d98a0' : COLORS[i]; };
+const ownTag = n => n ? `<span class="own" style="--c:${pcolor(n)}">${esc(n)}</span>` : '';
 const stripeFor = it => STRIPE[it.colors && it.colors.length > 1 ? 'M' : (it.colors && it.colors[0]) || 'C'];
 function render() {
   const el = $('stack');
@@ -296,18 +334,18 @@ function render() {
       const gone = !!it.target && !tgt;
       const by = state.stack.filter(x => x.target && x.target.id === it.id);
       const badge = by.length ? `<div class="by">Targeted by ${by.map(x => esc(x.name)).join(', ')}</div>` : '';
-      const chips = (tgt ? `<span class="tg" style="--c:${stripeFor(tgt)}">Targets ${esc(tgt.name)}</span>` : '')
+      const chips = (tgt ? `<span class="tg" style="--c:${tgt.own ? pcolor(tgt.own) : stripeFor(tgt)}">Targets ${esc(tgt.name)}${tgt.own ? ' (' + esc(tgt.own) + ')' : ''}</span>` : '')
         + (gone ? `<span class="tg bad">Target left the stack: ${esc(it.target.name)}</span>` : '')
         + (it.pl ? `<span class="tg">Targets player ${esc(it.pl)}</span>` : '')
-        + (it.tx ? `<span class="tg">Targets ${esc(it.tx)}</span>` : '');
-      const tsum = [tgt && tgt.name, gone && it.target.name + ' (gone)', it.pl, it.tx].filter(Boolean).join(', ');
+        + (it.tx ? `<span class="tg" style="--c:${it.txo ? pcolor(it.txo) : '#8d98a0'}">Targets ${esc(it.tx)}${it.txo ? ' (' + esc(it.txo) + ')' : ''}</span>` : '');
+      const tsum = [tgt && tgt.name + (tgt.own ? ' (' + tgt.own + ')' : ''), gone && it.target.name + ' (gone)', it.pl, it.tx && it.tx + (it.txo ? ' (' + it.txo + ')' : '')].filter(Boolean).join(', ');
       const mini = pile && it.id !== openId;
       const style = `--stripe:${stripeFor(it)};` + (pile ? `z-index:${100 + i};` : '')
         + (mini ? `transform:rotate(${((it.id % 5) - 2) * 0.4}deg) translateX(${((it.id % 3) - 1) * 3}px);` : '');
       h += `<article class="item${top ? ' top' : ''}${by.length ? ' targeted' : ''}${mini ? ' mini' : ''}" data-id="${it.id}" style="${style}">
         ${badge}
         <div class="row hd">
-          <div><div class="kind">${esc(it.kind)}</div><div class="cn">${esc(it.name)}</div>${it.type ? `<div class="ty">${esc(it.type)}</div>` : ''}${tsum ? `<div class="tsum">&rarr; ${esc(tsum)}</div>` : ''}</div>
+          <div><div class="kind">${ownTag(it.own)}${esc(it.kind)}</div><div class="cn">${esc(it.name)}</div>${it.type ? `<div class="ty">${esc(it.type)}</div>` : ''}${tsum ? `<div class="tsum">&rarr; ${esc(tsum)}</div>` : ''}</div>
           <div class="hdr">${rich(it.cost || '')}${pile ? '<span class="grip" role="button" aria-label="Drag to reorder"></span>' : ''}</div>
         </div>
         <div class="bd">
@@ -316,7 +354,7 @@ function render() {
           <input type="text" data-note="${it.id}" value="${esc(it.note || '')}" placeholder="Notes: controller, choices" aria-label="Notes for ${esc(it.name)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
           <div class="acts">
             ${top ? '<button class="resolve" data-a="resolve">Resolve</button>' : ''}
-            <button data-a="target" data-id="${it.id}">Target&hellip;</button>
+            <button data-a="target" data-id="${it.id}">Owner &amp; target&hellip;</button>
             <button data-a="copy" data-id="${it.id}">Copy</button>
             ${pile ? '' : `<button data-a="up" data-id="${it.id}" ${top ? 'disabled' : ''}>Move up</button><button data-a="down" data-id="${it.id}" ${i === 0 ? 'disabled' : ''}>Move down</button>`}
             <button class="x" data-a="remove" data-id="${it.id}">Remove</button>
@@ -340,7 +378,7 @@ function render() {
   save();
 }
 
-function push(it) { it.id = ++uid; state.stack.push(it); render(); }
+function push(it) { it.id = ++uid; if (!it.own && state.players.length) it.own = state.players[state.turn.i] || ''; state.stack.push(it); render(); }
 function resolveTop() { const it = state.stack.pop(); if (it) { state.log.push(it); render(); } }
 
 $('resolve').onclick = resolveTop;
@@ -427,16 +465,20 @@ function showTgSugs() {
 function renderTg() {
   const it = state.stack.find(x => x.id === tgId);
   if (!it) { $('sh-target').hidden = true; return; }
-  $('tg-title').textContent = 'Targets for ' + it.name;
+  $('tg-title').textContent = it.name;
   const opt = (on, t, d) => `<button type="button" class="opt2" aria-pressed="${!!on}" ${d}>${t}</button>`;
   const others = state.stack.filter(x => x.id !== it.id).reverse();
   $('tg-stack').innerHTML = others.length
     ? opt(!it.target, 'None', 'data-s=""') + others.map(o => opt(it.target && it.target.id === o.id, esc(o.name), `data-s="${o.id}"`)).join('')
     : '<span class="status">Nothing else on the stack.</span>';
   const pl = state.players;
+  $('tg-olbl').hidden = $('tg-owner').hidden = !pl.length;
+  $('tg-owner').innerHTML = pl.length ? opt(!it.own, 'None', 'data-o=""') + pl.map(p => opt(it.own === p, esc(p), `data-o="${esc(p)}"`)).join('') : '';
   $('tg-plbl').hidden = $('tg-players').hidden = !pl.length;
   $('tg-players').innerHTML = pl.length ? opt(!it.pl, 'None', 'data-p=""') + pl.map(p => opt(it.pl === p, esc(p), `data-p="${esc(p)}"`)).join('') : '';
   $('tg-cur').innerHTML = it.tx ? `<button type="button" class="opt2" aria-pressed="true" data-clear="1">${esc(it.tx)} &times;</button>` : '';
+  $('tg-xlbl').hidden = $('tg-txo').hidden = !(pl.length && it.tx);
+  $('tg-txo').innerHTML = pl.length && it.tx ? opt(!it.txo, 'None', 'data-x=""') + pl.map(p => opt(it.txo === p, esc(p), `data-x="${esc(p)}"`)).join('') : '';
 }
 function setTx(it, v) { it.tx = v; $('tg-q').value = ''; tgList = []; showTgSugs(); render(); renderTg(); }
 $('sh-target').addEventListener('click', e => {
@@ -445,7 +487,9 @@ $('sh-target').addEventListener('click', e => {
   if (b.hasAttribute('data-close')) { const v = $('tg-q').value.trim(); if (v) { it.tx = v; render(); } return; }
   if (b.dataset.s !== undefined) { const o = state.stack.find(x => x.id === +b.dataset.s); it.target = o ? { id: o.id, name: o.name } : null; }
   else if (b.dataset.p !== undefined) it.pl = b.dataset.p;
-  else if (b.dataset.clear) it.tx = '';
+  else if (b.dataset.o !== undefined) it.own = b.dataset.o;
+  else if (b.dataset.x !== undefined) it.txo = b.dataset.x;
+  else if (b.dataset.clear) { it.tx = ''; it.txo = ''; }
   else if (b.dataset.sug !== undefined) return setTx(it, tgList[+b.dataset.sug]);
   else if (b.id === 'tg-set') { const v = $('tg-q').value.trim(); if (v) return setTx(it, v); return; }
   else return;
@@ -501,8 +545,8 @@ function renderTable() {
   $('cmd2').checked = state.cmd2; $('startlife').value = String(state.start);
   const pl = state.players, el = $('board');
   if (!pl.length) {
-    el.style.gridTemplateRows = '1fr';
-    el.innerHTML = '<div class="welcome"><p>Add the players at your table to track life, commander damage and turns.</p><button class="btn" data-open="players" type="button">Add players</button></div>';
+    el.style.gridTemplateRows = '1fr 1fr';
+    el.innerHTML = '<div class="start"><h2>Commander tracker</h2><p>Life totals, commander damage and turns for up to six players.</p><button class="btn" data-open="players" type="button">Add players</button></div><div class="start"><h2>Stack tracker</h2><p>Track spells and abilities on the stack, with their targets and owners.</p><button class="btn ghost" data-open="stack" type="button">Open the stack</button></div>';
     $('turninfo').textContent = '';
     return;
   }
@@ -513,7 +557,7 @@ function renderTable() {
   el.innerHTML = pl.map((name, i) => {
     const p = ps(name), out = isOut(name), s = sc[i], swap = Math.abs(s.rot) === 90;
     const mx = Math.max(0, ...Object.values(p.cd).map(a => Math.max(a[0], a[1])));
-    return `<section class="seat${out ? ' out' : ''}" style="--c:${COLORS[i]};grid-row:${s.r};grid-column:${s.full ? '1/-1' : s.c}">
+    return `<section class="seat${out ? ' out' : ''}${s.rot === 0 ? ' bot' : ''}${pl.length === 1 ? ' solo' : ''}" style="--c:${COLORS[i]};grid-row:${s.r};grid-column:${s.full ? '1/-1' : s.c}">
       <div class="rot" style="--w:${swap ? '100cqh' : '100cqw'};--h:${swap ? '100cqw' : '100cqh'};--r:${s.rot}deg">
         <button class="zone m" type="button" data-a="l" data-p="${i}" data-d="-1" aria-label="Lose life: ${esc(name)}">&minus;</button>
         <button class="zone p" type="button" data-a="l" data-p="${i}" data-d="1" aria-label="Gain life: ${esc(name)}">+</button>
@@ -644,8 +688,9 @@ $('customForm').onsubmit = e => {
   e.preventDefault();
   const name = $('cn').value.trim(); if (!name) { $('cn').focus(); return; }
   push({ name, kind: 'Custom effect', text: $('ct').value.trim(), colors: [] });
-  $('cn').value = ''; $('ct').value = ''; $('cn').focus();
+  $('cn').value = ''; $('ct').value = ''; $('sh-custom').hidden = true; $('stackBody').scrollTop = 0;
 };
+$('customBtn').onclick = () => { $('sh-custom').hidden = false; setTimeout(() => $('cn').focus(), 50); };
 
 /* ---------- Scryfall search ---------- */
 const API = 'https://api.scryfall.com';
@@ -707,7 +752,7 @@ function classify(line) {
   return 'Rules text';
 }
 
-function showCard(c) { card = c; face = 0; drawPicker(); }
+function showCard(c) { card = c; face = 0; drawPicker(); $('sh-pick').hidden = false; }
 
 function drawPicker() {
   const fs = faces(card), f = fs[face];
@@ -743,9 +788,9 @@ $('picker').addEventListener('click', e => {
     push({ name: f.name, kind: classify(l), type, colors, text: l });
   }
   const nm = f.name;
-  card = null; $('picker').innerHTML = ''; $('q').value = '';
+  card = null; $('picker').innerHTML = ''; $('q').value = ''; $('sh-pick').hidden = true;
   setStatus('Added ' + nm + ' to the stack.');
-  $('stackPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('stackBody').scrollTop = 0;
 });
 
 render();
